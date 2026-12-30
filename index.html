@@ -111,7 +111,7 @@ summary{cursor:pointer;padding:8px 0;font-weight:700}
 <section id="paste" hidden>
 <h1>貼上匯入</h1>
 <div class="card grid"><label class="wide">寫入日期<input type="date" id="tdate" min="2020-01-01"></label>
-<label class="wide">貼上文字<textarea id="text" rows="8" placeholder="把飲食紀錄整段貼在這裡"></textarea></label></div>
+<label class="wide">貼上文字<textarea id="text" rows="8" placeholder="把飲食紀錄整段貼在這裡"></textarea></label><button class="wide" id="tclear">清除貼上內容</button></div>
 <div id="tmsg" role="status"></div>
 <div class="card" id="sel" hidden><h2>今天選的食物</h2><div id="slist"></div><p class="val" id="fsum"></p><button class="primary" id="fuse" style="width:100%">帶入下方欄位</button></div>
 <div class="grid"><button class="wide" id="fcopy">複製 AI 指令</button></div>
@@ -351,6 +351,10 @@ function parseText(raw){
 // PARSE-END
 F.forEach(([k,n,u])=>$("#found").insertAdjacentHTML("beforeend",`<label>${n}（${u}）<input id="t_${k}" type="number" inputmode="decimal" step="any" min="0" placeholder="不變"></label>`));
 $("#tdate").value=iso(new Date());
+function clearPaste(){$("#text").value="";F.forEach(([k])=>$("#t_"+k).value="");$("#tmsg").textContent=""}
+$("#tclear").onclick=clearPaste;$("#tdate").onchange=clearPaste;
+let pday=iso(new Date());
+document.addEventListener("visibilitychange",()=>{const t=iso(new Date());if(!document.hidden&&t!==pday){pday=t;$("#tdate").value=t;$("#date").value=t;fill();clearPaste()}});
 $("#text").oninput=()=>{
   const r=parseText($("#text").value);
   F.forEach(([k])=>$("#t_"+k).value=r[k]??"");
